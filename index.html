@@ -1,0 +1,214 @@
+
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Who is your Justin Bieber?</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Poppins:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            background-color: #000;
+            color: #FF69B4;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            margin: 0;
+            font-family: 'Poppins', sans-serif;
+            overflow-x: hidden;
+        }
+
+        h1 {
+            font-family: 'Great Vibes', cursive;
+            font-size: clamp(3rem, 10vw, 5rem);
+            margin-bottom: 20px;
+            text-shadow: 0 0 15px rgba(255, 105, 180, 0.7);
+            text-align: center;
+            padding: 0 20px;
+        }
+
+        /* Polaroid Container */
+        .game-area {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 30px;
+        }
+
+        .polaroid {
+            background: white;
+            padding: 20px 20px 60px 20px;
+            box-shadow: 0 15px 35px rgba(255, 105, 180, 0.2);
+            width: 320px;
+            height: 400px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            position: relative;
+            transform: rotate(-1deg);
+            transition: all 0.3s ease;
+        }
+
+        .photo-slot {
+            width: 100%;
+            height: 85%;
+            background: #111;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            border: 2px solid #eee;
+        }
+
+        .photo-slot img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: none;
+        }
+
+        .photo-slot .placeholder {
+            font-size: 80px;
+            font-weight: bold;
+            color: #FF69B4;
+        }
+
+        .caption-slot {
+            font-family: 'Great Vibes', cursive;
+            font-size: 24px;
+            margin-top: 15px;
+            color: #FF69B4;
+            text-align: center;
+            min-height: 30px;
+        }
+
+        /* Spin Button */
+        button {
+            background-color: #FF69B4;
+            color: white;
+            border: none;
+            padding: 15px 50px;
+            font-family: 'Great Vibes', cursive;
+            font-size: 32px;
+            cursor: pointer;
+            border-radius: 50px;
+            box-shadow: 0 0 20px rgba(255, 105, 180, 0.4);
+            transition: transform 0.2s, background 0.3s;
+        }
+
+        button:hover {
+            background-color: #ff85c2;
+            transform: scale(1.05);
+        }
+
+        button:active {
+            transform: scale(0.95);
+        }
+
+        button:disabled {
+            background-color: #555;
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+
+        /* Animation */
+        .spinning {
+            animation: jitter 0.1s infinite;
+        }
+
+        @keyframes jitter {
+            0% { transform: rotate(-1deg) translate(0, 0); }
+            25% { transform: rotate(1deg) translate(2px, -2px); }
+            50% { transform: rotate(-1deg) translate(-2px, 2px); }
+            75% { transform: rotate(1deg) translate(2px, 2px); }
+            100% { transform: rotate(-1deg) translate(0, 0); }
+        }
+
+        /* Decoration */
+        .sparkle {
+            position: absolute;
+            pointer-events: none;
+            color: #FF69B4;
+            font-size: 20px;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Who is your Justin Bieber?</h1>
+
+    <div class="game-area">
+        <div class="polaroid" id="polaroid">
+            <div class="photo-slot">
+                <div class="placeholder" id="placeholder">?</div>
+                <img id="justin-img" src="" alt="Justin Bieber">
+            </div>
+            <div class="caption-slot" id="caption"></div>
+        </div>
+
+        <button id="spin-btn">Spin the Wheel!</button>
+    </div>
+
+    <script>
+        const outcomes = [
+            { img: 'justin_valentine.jpg', text: 'Your Valentine, Justin' },
+            { img: 'justin_snack.jpg', text: 'Snack Time with Justin' },
+            { img: 'justin_love.jpg', text: 'Justin says "I Love You"' },
+            { img: 'justin_mustache.jpg', text: 'Moustache Justin' },
+            { img: 'justin_kiss.jpg', text: 'Sealed with a Kiss, Justin' },
+            { img: 'justin_smile.jpg', text: 'Smiling Justin' },
+            { img: 'justin_sleepy.jpg', text: 'Sleepy Justin' },
+            { img: 'justin_hoodie.jpg', text: "Justin's Gray Hoodie Selfie" },
+            { img: 'justin_morning.jpg', text: 'Morning Justin' },
+            { img: 'justin_pucker.jpg', text: 'Pucker up, Justin' }
+        ];
+
+        const spinBtn = document.getElementById('spin-btn');
+        const polaroid = document.getElementById('polaroid');
+        const justinImg = document.getElementById('justin-img');
+        const placeholder = document.getElementById('placeholder');
+        const caption = document.getElementById('caption');
+
+        spinBtn.addEventListener('click', () => {
+            // Reset
+            spinBtn.disabled = true;
+            placeholder.style.display = 'block';
+            justinImg.style.display = 'none';
+            caption.innerText = "";
+            polaroid.classList.add('spinning');
+
+            // 1.5초 동안 돌아가는 느낌
+            setTimeout(() => {
+                polaroid.classList.remove('spinning');
+                const result = outcomes[Math.floor(Math.random() * outcomes.length)];
+                
+                justinImg.src = result.img;
+                justinImg.style.display = 'block';
+                placeholder.style.display = 'none';
+                caption.innerText = result.text;
+                
+                spinBtn.disabled = false;
+                createSparkles();
+            }, 1500);
+        });
+
+        function createSparkles() {
+            for (let i = 0; i < 10; i++) {
+                const sparkle = document.createElement('div');
+                sparkle.className = 'sparkle';
+                sparkle.innerHTML = '✨';
+                sparkle.style.left = Math.random() * 100 + '%';
+                sparkle.style.top = Math.random() * 100 + '%';
+                polaroid.appendChild(sparkle);
+                setTimeout(() => sparkle.remove(), 1000);
+            }
+        }
+    </script>
+</body>
+</html>
